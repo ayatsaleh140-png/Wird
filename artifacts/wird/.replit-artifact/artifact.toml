@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/"
+title = "Wird"
+description = "A daily devotion mobile app centered on authentic Sunnahs of the Prophet (peace be upon him) from Sahih al-Bukhari and Sahih Muslim. Features Quran 3:31 as a guiding subtitle, a warm light beige, green, and brown theme, and dedicated progress tabs for Want to Practice, Practiced, Mastered, and Reviving."
+version = "1.0.0"
+id = "artifacts/wird"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/" ]
+localPort = 21337
+
+[services.development]
+run = "pnpm --filter @workspace/wird run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/wird", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/wird", "run", "serve" ]
+
+[services.env]
+PORT = "21337"
+BASE_PATH = "/"

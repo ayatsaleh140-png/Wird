@@ -25,12 +25,12 @@ import { SunnahCard } from '@/components/SunnahCard';
 
 interface StageScreenProps {
   stage: ProgressStage;
-  showFullVerse?: boolean;
+  isFrontPage?: boolean;
 }
 
 export function StageScreen({
   stage,
-  showFullVerse = false,
+  isFrontPage = false,
 }: StageScreenProps) {
   const colors = useColors();
   const { sunnahs, isLoading } = useWird();
@@ -67,7 +67,7 @@ export function StageScreen({
 
   const renderHeader = () => (
     <View>
-      <WirdHeader stage={stage} showFullVerse={showFullVerse} />
+      <WirdHeader stage={stage} isFrontPage={isFrontPage} />
 
       {/* Search Input */}
       <View style={styles.searchWrapper}>

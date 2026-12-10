@@ -15,14 +15,81 @@ import {
   SunnahItem,
 } from '@/data/sunnahs';
 
-const STORAGE_KEY = '@wird_sunnahs_v1';
+const STORAGE_KEY = '@wird_state_v2';
 
-function getTodayKey(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
+export interface DayRecord {
+  completedIds: string[];
+  totalActive: number;
+}
+
+export type DailyHistoryMap = Record<string, DayRecord>;
+
+export function formatDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+export function getTodayKey(): string {
+  return formatDateKey(new Date());
+}
+
+function isActiveDailyStage(stage: ProgressStage): boolean {
+  return stage === 'practiced' || stage === 'mastered' || stage === 'reviving';
+}
+
+function buildInitialHistory(sunnahs: SunnahItem[]): DailyHistoryMap {
+  const history: DailyHistoryMap = {};
+  const today = new Date();
+  const activeSunnahs = sunnahs.filter((s) => isActiveDailyStage(s.stage));
+  const activeIds = activeSunnahs.map((s) => s.id);
+  const totalActive = activeIds.length;
+
+  // Seed earlier days in the current month with realistic devotion patterns
+  const sampleRatios = [0.85, 0.92, 0.5, 0.2, 0.78, 1.0, 0.55, 0.85, 0.25, 0.9];
+  const currentDayOfMonth = today.getDate();
+
+  for (let day = 1; day < currentDayOfMonth; day += 1) {
+    const pastDate = new Date(today.getFullYear(), today.getMonth(), day);
+    const key = formatDateKey(pastDate);
+    const ratio = sampleRatios[(day - 1) % sampleRatios.length];
+    const count = Math.round(totalActive * ratio);
+    history[key] = {
+      completedIds: activeIds.slice(0, count),
+      totalActive,
+    };
+  }
+
+  // Record today's actual initial state
+  const todayCompleted = activeSunnahs
+    .filter((s) => s.todayCount >= s.targetCount)
+    .map((s) => s.id);
+  history[formatDateKey(today)] = {
+    completedIds: todayCompleted,
+    totalActive,
+  };
+
+  return history;
+}
+
+function syncTodayHistory(
+  prevHistory: DailyHistoryMap,
+  sunnahs: SunnahItem[],
+): DailyHistoryMap {
+  const today = getTodayKey();
+  const active = sunnahs.filter((s) => isActiveDailyStage(s.stage));
+  const completedIds = active
+    .filter((s) => s.todayCount >= s.targetCount)
+    .map((s) => s.id);
+
+  return {
+    ...prevHistory,
+    [today]: {
+      completedIds,
+      totalActive: active.length,
+    },
+  };
 }
 
 export interface AddSunnahInput {
@@ -40,11 +107,20 @@ export interface AddSunnahInput {
   stage: ProgressStage;
 }
 
+interface StoredPayload {
+  sunnahs: SunnahItem[];
+  dailyHistory: DailyHistoryMap;
+  lastSavedDate?: string;
+}
+
 interface WirdContextValue {
   sunnahs: SunnahItem[];
+  activeDailySunnahs: SunnahItem[];
+  dailyHistory: DailyHistoryMap;
+  todayKey: string;
   isLoading: boolean;
   countsByStage: Record<ProgressStage, number>;
-  completedTodayCount: number;
+  completedTodayActiveCount: number;
   getSunnahById: (id: string) => SunnahItem | undefined;
   setSunnahStage: (id: string, stage: ProgressStage) => void;
   incrementTodayCount: (id: string, step?: number) => void;
@@ -59,7 +135,11 @@ const WirdContext = createContext<WirdContextValue | undefined>(undefined);
 
 export function WirdProvider({ children }: { children: React.ReactNode }) {
   const [sunnahs, setSunnahs] = useState<SunnahItem[]>(INITIAL_SUNNAHS);
+  const [dailyHistory, setDailyHistory] = useState<DailyHistoryMap>(() =>
+    buildInitialHistory(INITIAL_SUNNAHS),
+  );
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const todayKey = getTodayKey();
 
   useEffect(() => {
     let active = true;
@@ -67,25 +147,25 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
       try {
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (raw && active) {
-          const parsed = JSON.parse(raw) as SunnahItem[];
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          const parsed = JSON.parse(raw) as StoredPayload;
+          if (Array.isArray(parsed.sunnahs) && parsed.sunnahs.length > 0) {
             const today = getTodayKey();
-            // Reset todayCount if lastPracticedDate is from a previous day
-            const normalized = parsed.map((item) => {
-              if (
-                item.lastPracticedDate &&
-                item.lastPracticedDate !== today &&
-                item.todayCount > 0
-              ) {
-                return { ...item, todayCount: 0 };
-              }
-              return item;
-            });
+            const isNewDay = parsed.lastSavedDate && parsed.lastSavedDate !== today;
+            const normalized = isNewDay
+              ? parsed.sunnahs.map((item) => ({ ...item, todayCount: 0 }))
+              : parsed.sunnahs;
+
+            const baseHistory =
+              parsed.dailyHistory && typeof parsed.dailyHistory === 'object'
+                ? parsed.dailyHistory
+                : buildInitialHistory(normalized);
+
             setSunnahs(normalized);
+            setDailyHistory(syncTodayHistory(baseHistory, normalized));
           }
         }
       } catch {
-        // Keep initial seed if storage fails
+        // Keep defaults
       } finally {
         if (active) setIsLoading(false);
       }
@@ -96,19 +176,31 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const persist = useCallback((next: SunnahItem[]) => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
-  }, []);
+  const persistAll = useCallback(
+    (nextSunnahs: SunnahItem[], nextHistory: DailyHistoryMap) => {
+      const payload: StoredPayload = {
+        sunnahs: nextSunnahs,
+        dailyHistory: nextHistory,
+        lastSavedDate: getTodayKey(),
+      };
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(payload)).catch(() => {});
+    },
+    [],
+  );
 
-  const updateSunnahs = useCallback(
+  const updateState = useCallback(
     (updater: (prev: SunnahItem[]) => SunnahItem[]) => {
-      setSunnahs((prev) => {
-        const next = updater(prev);
-        persist(next);
-        return next;
+      setSunnahs((prevSunnahs) => {
+        const nextSunnahs = updater(prevSunnahs);
+        setDailyHistory((prevHistory) => {
+          const nextHistory = syncTodayHistory(prevHistory, nextSunnahs);
+          persistAll(nextSunnahs, nextHistory);
+          return nextHistory;
+        });
+        return nextSunnahs;
       });
     },
-    [persist],
+    [persistAll],
   );
 
   const getSunnahById = useCallback(
@@ -118,17 +210,17 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
 
   const setSunnahStage = useCallback(
     (id: string, stage: ProgressStage) => {
-      updateSunnahs((prev) =>
+      updateState((prev) =>
         prev.map((item) => (item.id === id ? { ...item, stage } : item)),
       );
     },
-    [updateSunnahs],
+    [updateState],
   );
 
   const incrementTodayCount = useCallback(
     (id: string, step = 1) => {
       const today = getTodayKey();
-      updateSunnahs((prev) =>
+      updateState((prev) =>
         prev.map((item) => {
           if (item.id !== id) return item;
           const nextCount = item.todayCount + step;
@@ -146,24 +238,24 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
         }),
       );
     },
-    [updateSunnahs],
+    [updateState],
   );
 
   const resetTodayCount = useCallback(
     (id: string) => {
-      updateSunnahs((prev) =>
+      updateState((prev) =>
         prev.map((item) =>
           item.id === id ? { ...item, todayCount: 0 } : item,
         ),
       );
     },
-    [updateSunnahs],
+    [updateState],
   );
 
   const toggleDailyPractice = useCallback(
     (id: string) => {
       const today = getTodayKey();
-      updateSunnahs((prev) =>
+      updateState((prev) =>
         prev.map((item) => {
           if (item.id !== id) return item;
           const isComplete = item.todayCount >= item.targetCount;
@@ -182,22 +274,24 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
         }),
       );
     },
-    [updateSunnahs],
+    [updateState],
   );
 
   const updateNote = useCallback(
     (id: string, note: string) => {
-      updateSunnahs((prev) =>
+      updateState((prev) =>
         prev.map((item) => (item.id === id ? { ...item, note } : item)),
       );
     },
-    [updateSunnahs],
+    [updateState],
   );
 
   const addCustomSunnah = useCallback(
     (input: AddSunnahInput): string => {
       const newId =
-        'custom-' + Date.now().toString() + Math.random().toString(36).slice(2, 7);
+        'custom-' +
+        Date.now().toString() +
+        Math.random().toString(36).slice(2, 7);
       const created: SunnahItem = {
         ...input,
         id: newId,
@@ -205,17 +299,22 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
         totalPractices: 0,
         isCustom: true,
       };
-      updateSunnahs((prev) => [created, ...prev]);
+      updateState((prev) => [created, ...prev]);
       return newId;
     },
-    [updateSunnahs],
+    [updateState],
   );
 
   const deleteCustomSunnah = useCallback(
     (id: string) => {
-      updateSunnahs((prev) => prev.filter((item) => item.id !== id));
+      updateState((prev) => prev.filter((item) => item.id !== id));
     },
-    [updateSunnahs],
+    [updateState],
+  );
+
+  const activeDailySunnahs = useMemo(
+    () => sunnahs.filter((s) => isActiveDailyStage(s.stage)),
+    [sunnahs],
   );
 
   const countsByStage = useMemo<Record<ProgressStage, number>>(() => {
@@ -231,17 +330,21 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
     return counts;
   }, [sunnahs]);
 
-  const completedTodayCount = useMemo(
-    () => sunnahs.filter((s) => s.todayCount >= s.targetCount).length,
-    [sunnahs],
+  const completedTodayActiveCount = useMemo(
+    () =>
+      activeDailySunnahs.filter((s) => s.todayCount >= s.targetCount).length,
+    [activeDailySunnahs],
   );
 
   const value = useMemo<WirdContextValue>(
     () => ({
       sunnahs,
+      activeDailySunnahs,
+      dailyHistory,
+      todayKey,
       isLoading,
       countsByStage,
-      completedTodayCount,
+      completedTodayActiveCount,
       getSunnahById,
       setSunnahStage,
       incrementTodayCount,
@@ -253,9 +356,12 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       sunnahs,
+      activeDailySunnahs,
+      dailyHistory,
+      todayKey,
       isLoading,
       countsByStage,
-      completedTodayCount,
+      completedTodayActiveCount,
       getSunnahById,
       setSunnahStage,
       incrementTodayCount,

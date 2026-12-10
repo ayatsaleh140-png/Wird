@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
@@ -19,6 +20,7 @@ import {
   STAGE_META,
   STAGE_ORDER,
 } from '@/data/sunnahs';
+import { CATEGORY_IMAGES } from '@/data/categoryImages';
 import { useWird } from '@/context/WirdContext';
 
 export default function SunnahDetailScreen() {
@@ -147,6 +149,20 @@ export default function SunnahDetailScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        {/* Category Illustration Banner */}
+        <Image
+          source={CATEGORY_IMAGES[item.category]}
+          style={[
+            styles.heroImage,
+            {
+              backgroundColor: colors.secondary,
+              borderRadius: colors.radius,
+            },
+          ]}
+          contentFit="cover"
+          transition={200}
+        />
+
         {/* Source & Title */}
         <View style={styles.headerBlock}>
           <View style={styles.badgesRow}>
@@ -524,6 +540,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 8,
     gap: 14,
+  },
+  heroImage: {
+    width: '100%',
+    height: 164,
   },
   headerBlock: {
     gap: 8,

@@ -13,27 +13,27 @@ function NativeTabLayout() {
     <NativeTabs>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon
-          sf={{ default: 'bookmark', selected: 'bookmark.fill' }}
+          sf={{ default: 'checkmark.circle', selected: 'checkmark.circle.fill' }}
         />
-        <NativeTabs.Trigger.Label>Want</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Daily</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="practiced">
+      <NativeTabs.Trigger name="report">
         <NativeTabs.Trigger.Icon
-          sf={{ default: 'leaf', selected: 'leaf.fill' }}
+          sf={{ default: 'calendar', selected: 'calendar' }}
         />
-        <NativeTabs.Trigger.Label>Practiced</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Report</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="mastered">
+      <NativeTabs.Trigger name="progress">
         <NativeTabs.Trigger.Icon
-          sf={{ default: 'checkmark.seal', selected: 'checkmark.seal.fill' }}
+          sf={{ default: 'chart.bar', selected: 'chart.bar.fill' }}
         />
-        <NativeTabs.Trigger.Label>Mastered</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Progress</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="reviving">
+      <NativeTabs.Trigger name="sunnahs">
         <NativeTabs.Trigger.Icon
-          sf={{ default: 'arrow.clockwise', selected: 'arrow.clockwise' }}
+          sf={{ default: 'book', selected: 'book.fill' }}
         />
-        <NativeTabs.Trigger.Label>Reviving</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Sunnahs</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -82,72 +82,71 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Want',
-          tabBarAccessibilityLabel: 'Want to Practice',
+          title: 'Daily',
+          tabBarAccessibilityLabel: 'Daily Wird Tracker',
           tabBarIcon: ({ focused }) => {
             const iconColor = focused ? colors.primary : colors.mutedForeground;
             return isIOS ? (
               <SymbolView
-                name={focused ? 'bookmark.fill' : 'bookmark'}
+                name={focused ? 'checkmark.circle.fill' : 'checkmark.circle'}
                 tintColor={iconColor}
                 size={22}
               />
             ) : (
-              <Feather name="bookmark" size={20} color={iconColor} />
+              <Feather name="check-circle" size={20} color={iconColor} />
             );
           },
         }}
       />
       <Tabs.Screen
-        name="practiced"
+        name="report"
         options={{
-          title: 'Practiced',
+          title: 'Report',
+          tabBarAccessibilityLabel: 'Monthly Report',
           tabBarIcon: ({ focused }) => {
             const iconColor = focused ? colors.primary : colors.mutedForeground;
             return isIOS ? (
-              <SymbolView
-                name={focused ? 'leaf.fill' : 'leaf'}
-                tintColor={iconColor}
-                size={22}
-              />
+              <SymbolView name="calendar" tintColor={iconColor} size={22} />
             ) : (
-              <Feather name="repeat" size={20} color={iconColor} />
+              <Feather name="calendar" size={20} color={iconColor} />
             );
           },
         }}
       />
       <Tabs.Screen
-        name="mastered"
+        name="progress"
         options={{
-          title: 'Mastered',
+          title: 'Progress',
+          tabBarAccessibilityLabel: 'Wird Progress',
           tabBarIcon: ({ focused }) => {
             const iconColor = focused ? colors.primary : colors.mutedForeground;
             return isIOS ? (
               <SymbolView
-                name={focused ? 'checkmark.seal.fill' : 'checkmark.seal'}
+                name={focused ? 'chart.bar.fill' : 'chart.bar'}
                 tintColor={iconColor}
                 size={22}
               />
             ) : (
-              <Feather name="award" size={20} color={iconColor} />
+              <Feather name="bar-chart-2" size={20} color={iconColor} />
             );
           },
         }}
       />
       <Tabs.Screen
-        name="reviving"
+        name="sunnahs"
         options={{
-          title: 'Reviving',
+          title: 'Sunnahs',
+          tabBarAccessibilityLabel: 'All Sunnahs',
           tabBarIcon: ({ focused }) => {
             const iconColor = focused ? colors.primary : colors.mutedForeground;
             return isIOS ? (
               <SymbolView
-                name="arrow.clockwise"
+                name={focused ? 'book.fill' : 'book'}
                 tintColor={iconColor}
                 size={22}
               />
             ) : (
-              <Feather name="refresh-cw" size={20} color={iconColor} />
+              <Feather name="book-open" size={20} color={iconColor} />
             );
           },
         }}

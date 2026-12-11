@@ -19,7 +19,7 @@ import {
   SunnahCategory,
   SunnahItem,
 } from '@/data/sunnahs';
-import { CATEGORY_IMAGES } from '@/data/categoryImages';
+import { getSunnahImage } from '@/data/categoryImages';
 import { useWird } from '@/context/WirdContext';
 
 export default function AllSunnahsScreen() {
@@ -174,7 +174,7 @@ export default function AllSunnahsScreen() {
               ]}
             >
               <Image
-                source={CATEGORY_IMAGES[item.category]}
+                source={getSunnahImage(item)}
                 style={[
                   styles.thumbnail,
                   { backgroundColor: colors.secondary },

@@ -20,7 +20,7 @@ import {
   STAGE_META,
   STAGE_ORDER,
 } from '@/data/sunnahs';
-import { CATEGORY_IMAGES } from '@/data/categoryImages';
+import { getSunnahImage } from '@/data/categoryImages';
 import { useWird } from '@/context/WirdContext';
 
 export default function SunnahDetailScreen() {
@@ -151,7 +151,7 @@ export default function SunnahDetailScreen() {
       >
         {/* Category Illustration Banner */}
         <Image
-          source={CATEGORY_IMAGES[item.category]}
+          source={getSunnahImage(item)}
           style={[
             styles.heroImage,
             {

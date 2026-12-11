@@ -569,9 +569,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   logoBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
+    width: 42,
+    height: 42,
+    borderRadius: 12,
     borderWidth: 1,
     overflow: 'hidden',
   },

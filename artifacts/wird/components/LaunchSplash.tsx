@@ -214,9 +214,9 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   logoFrame: {
-    width: 96,
-    height: 96,
-    borderRadius: 26,
+    width: 112,
+    height: 112,
+    borderRadius: 28,
     borderWidth: 2,
     overflow: 'hidden',
     marginBottom: 4,

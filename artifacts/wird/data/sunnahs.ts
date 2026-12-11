@@ -29,7 +29,7 @@ export interface SunnahItem {
   howToPractice: string;
   hadithExcerpt: string;
   targetCount: number;
-  stage: ProgressStage;
+  stage?: ProgressStage;
   todayCount: number;
   totalPractices: number;
   lastPracticedDate?: string;
@@ -61,24 +61,24 @@ export interface StageMeta {
 export const STAGE_META: Record<ProgressStage, StageMeta> = {
   want_to_practice: {
     key: 'want_to_practice',
-    label: 'Want to Practice',
-    shortLabel: 'Want',
-    tagline: 'Sunnahs you intend to weave into your daily devotion',
-    emptyTitle: 'Your intention list is clear',
+    label: 'Tried at Least Once',
+    shortLabel: 'Tried Once',
+    tagline: 'Sunnahs you have tried at least once on your journey',
+    emptyTitle: 'Nothing marked tried yet',
     emptySubtitle:
-      'Add a new Sunnah or move one here when you are ready to begin learning it.',
+      'Tap any Sunnah and select Tried at Least Once when you begin practicing it.',
     icon: 'bookmark',
     sfSymbol: 'bookmark',
     sfSymbolSelected: 'bookmark.fill',
   },
   practiced: {
     key: 'practiced',
-    label: 'Practiced',
-    shortLabel: 'Practiced',
-    tagline: 'Sunnahs you are actively nurturing in your daily rhythm',
-    emptyTitle: 'No active practices yet',
+    label: 'Move to Daily Wird',
+    shortLabel: 'Daily Wird',
+    tagline: 'Sunnahs moved into your active Daily Wird tracker',
+    emptyTitle: 'No Sunnahs in Daily Wird yet',
     emptySubtitle:
-      'Start practicing a Sunnah from your Want to Practice tab to build steady devotion.',
+      'Open any Sunnah and select Move to Daily Wird to track it every day.',
     icon: 'repeat',
     sfSymbol: 'leaf',
     sfSymbolSelected: 'leaf.fill',

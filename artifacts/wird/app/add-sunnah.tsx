@@ -40,7 +40,7 @@ export default function AddSunnahScreen() {
   const [reference, setReference] = useState<string>('');
   const [narrator, setNarrator] = useState<string>('');
   const [category, setCategory] = useState<SunnahCategory>('Dhikr & Prayer');
-  const [stage, setStage] = useState<ProgressStage>('want_to_practice');
+  const [stage, setStage] = useState<ProgressStage | undefined>(undefined);
   const [arabic, setArabic] = useState<string>('');
   const [translation, setTranslation] = useState<string>('');
   const [howToPractice, setHowToPractice] = useState<string>('');
@@ -242,7 +242,7 @@ export default function AddSunnahScreen() {
 
         <View style={styles.fieldGroup}>
           <Text style={[styles.label, { color: colors.brown }]}>
-            Starting Stage
+            Starting Stage (Optional)
           </Text>
           <View style={styles.chipRow}>
             {STAGE_ORDER.map((s) => {
@@ -250,7 +250,7 @@ export default function AddSunnahScreen() {
               return (
                 <Pressable
                   key={s}
-                  onPress={() => setStage(s)}
+                  onPress={() => setStage(active ? undefined : s)}
                   style={[
                     styles.chip,
                     {

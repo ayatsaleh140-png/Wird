@@ -129,8 +129,8 @@ export default function DailyWirdHeroScreen() {
     const nextUp = activeDailySunnahs.find(
       (s) => s.todayCount < s.targetCount,
     );
-    return nextUp ?? activeDailySunnahs[0];
-  }, [activeDailySunnahs]);
+    return nextUp ?? activeDailySunnahs[0] ?? sunnahs[0];
+  }, [activeDailySunnahs, sunnahs]);
 
   const handleToggle = (id: string) => {
     if (Platform.OS !== 'web') {
@@ -490,7 +490,7 @@ export default function DailyWirdHeroScreen() {
                   { color: colors.accentForeground },
                 ]}
               >
-                Practicing
+                Daily Wird
               </Text>
             </Pressable>
 
@@ -516,7 +516,7 @@ export default function DailyWirdHeroScreen() {
             </Pressable>
 
             <Pressable
-              onPress={() => router.push('/(tabs)/sunnahs')}
+              onPress={() => router.push('/(tabs)/progress')}
               style={({ pressed }) => [
                 styles.miniWidget,
                 {
@@ -530,7 +530,7 @@ export default function DailyWirdHeroScreen() {
                 {countsByStage.want_to_practice}
               </Text>
               <Text style={[styles.miniWidgetLabel, { color: colors.brown }]}>
-                Can Add
+                Tried Once
               </Text>
             </Pressable>
           </View>
@@ -567,11 +567,17 @@ export default function DailyWirdHeroScreen() {
                 <ActivityIndicator size="small" color={colors.primary} />
               </View>
             ) : activeDailySunnahs.length === 0 ? (
-              <Text
-                style={[styles.emptyText, { color: colors.mutedForeground }]}
+              <Pressable
+                onPress={() => router.push('/(tabs)/sunnahs')}
+                style={styles.emptyChecklistBox}
               >
-                Add Sunnahs from the Progress tab to start your daily tracker.
-              </Text>
+                <Text
+                  style={[styles.emptyText, { color: colors.mutedForeground }]}
+                >
+                  Open any Sunnah and select Move to Daily Wird to track it
+                  here.
+                </Text>
+              </Pressable>
             ) : (
               activeDailySunnahs.map((item, idx) => {
                 const isDone = item.todayCount >= item.targetCount;
@@ -895,10 +901,14 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     alignItems: 'center',
   },
+  emptyChecklistBox: {
+    paddingVertical: 10,
+  },
   emptyText: {
     fontSize: 13,
+    lineHeight: 19,
     fontFamily: 'Inter_400Regular',
-    paddingVertical: 14,
+    paddingBottom: 6,
   },
   checkRow: {
     flexDirection: 'row',

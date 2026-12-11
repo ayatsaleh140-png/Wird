@@ -15,40 +15,53 @@ import { useColors } from '@/hooks/useColors';
 import { ProgressStage, SunnahItem } from '@/data/sunnahs';
 import { useWird } from '@/context/WirdContext';
 
-type ProgressFilter = 'all' | 'practiced' | 'mastered' | 'reviving' | 'want_to_practice';
+type ProgressFilter =
+  | 'all'
+  | 'practiced'
+  | 'mastered'
+  | 'reviving'
+  | 'want_to_practice'
+  | 'unassigned';
+
+type SectionKey = ProgressStage | 'unassigned';
 
 const SECTIONS: Array<{
-  stage: ProgressStage;
+  key: SectionKey;
   title: string;
   actionLabel?: string;
   nextStage?: ProgressStage;
-  icon: 'repeat' | 'award' | 'refresh-cw' | 'plus-circle';
+  icon: 'repeat' | 'award' | 'refresh-cw' | 'bookmark' | 'circle';
 }> = [
   {
-    stage: 'practiced',
-    title: 'Practicing',
+    key: 'practiced',
+    title: 'Move to Daily Wird',
     actionLabel: 'Master',
     nextStage: 'mastered',
     icon: 'repeat',
   },
   {
-    stage: 'mastered',
+    key: 'mastered',
     title: 'Mastered',
     icon: 'award',
   },
   {
-    stage: 'reviving',
+    key: 'reviving',
     title: 'Reviving',
-    actionLabel: 'Practice',
+    actionLabel: 'Daily Wird',
     nextStage: 'practiced',
     icon: 'refresh-cw',
   },
   {
-    stage: 'want_to_practice',
-    title: 'Can Add',
-    actionLabel: 'Add',
+    key: 'want_to_practice',
+    title: 'Tried at Least Once',
+    actionLabel: 'Move to Daily Wird',
     nextStage: 'practiced',
-    icon: 'plus-circle',
+    icon: 'bookmark',
+  },
+  {
+    key: 'unassigned',
+    title: 'Not Yet Selected',
+    icon: 'circle',
   },
 ];
 
@@ -56,7 +69,7 @@ export default function ProgressScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { sunnahs, countsByStage, setSunnahStage } = useWird();
+  const { sunnahs, countsByStage, unassignedCount, setSunnahStage } = useWird();
 
   const [filter, setFilter] = useState<ProgressFilter>('all');
 
@@ -64,14 +77,19 @@ export default function ProgressScreen() {
   const bottomPadding = Platform.OS === 'web' ? 104 : 110;
 
   const grouped = useMemo(() => {
-    const map: Record<ProgressStage, SunnahItem[]> = {
+    const map: Record<SectionKey, SunnahItem[]> = {
       practiced: [],
       mastered: [],
       reviving: [],
       want_to_practice: [],
+      unassigned: [],
     };
     for (const s of sunnahs) {
-      map[s.stage].push(s);
+      if (s.stage) {
+        map[s.stage].push(s);
+      } else {
+        map.unassigned.push(s);
+      }
     }
     return map;
   }, [sunnahs]);
@@ -80,7 +98,7 @@ export default function ProgressScreen() {
     () =>
       filter === 'all'
         ? SECTIONS
-        : SECTIONS.filter((sec) => sec.stage === filter),
+        : SECTIONS.filter((sec) => sec.key === filter),
     [filter],
   );
 
@@ -93,17 +111,20 @@ export default function ProgressScreen() {
     setSunnahStage(id, next);
   };
 
-  const getStageColors = (stage: ProgressStage) => {
-    if (stage === 'practiced') {
+  const getStageColors = (key: SectionKey) => {
+    if (key === 'practiced') {
       return { fg: colors.primary, bg: colors.accent };
     }
-    if (stage === 'mastered') {
+    if (key === 'mastered') {
       return { fg: colors.oliveGold, bg: colors.oliveGoldLight };
     }
-    if (stage === 'reviving') {
+    if (key === 'reviving') {
       return { fg: colors.brown, bg: colors.brownLight };
     }
-    return { fg: colors.secondaryForeground, bg: colors.secondary };
+    if (key === 'want_to_practice') {
+      return { fg: colors.secondaryForeground, bg: colors.secondary };
+    }
+    return { fg: colors.mutedForeground, bg: colors.muted };
   };
 
   return (
@@ -124,7 +145,7 @@ export default function ProgressScreen() {
             <Text
               style={[styles.pageSubtitle, { color: colors.mutedForeground }]}
             >
-              Practicing, mastered, and Sunnahs you can add
+              Tap any Sunnah to select its progress stage
             </Text>
           </View>
           <Pressable
@@ -151,12 +172,25 @@ export default function ProgressScreen() {
           {(
             [
               { key: 'all', label: `All (${sunnahs.length})` },
-              { key: 'practiced', label: `Practicing (${countsByStage.practiced})` },
-              { key: 'mastered', label: `Mastered (${countsByStage.mastered})` },
-              { key: 'reviving', label: `Reviving (${countsByStage.reviving})` },
+              {
+                key: 'practiced',
+                label: `Daily Wird (${countsByStage.practiced})`,
+              },
+              {
+                key: 'mastered',
+                label: `Mastered (${countsByStage.mastered})`,
+              },
+              {
+                key: 'reviving',
+                label: `Reviving (${countsByStage.reviving})`,
+              },
               {
                 key: 'want_to_practice',
-                label: `Can Add (${countsByStage.want_to_practice})`,
+                label: `Tried Once (${countsByStage.want_to_practice})`,
+              },
+              {
+                key: 'unassigned',
+                label: `Not Selected (${unassignedCount})`,
               },
             ] as const
           ).map((tab) => {
@@ -192,11 +226,11 @@ export default function ProgressScreen() {
 
         {/* Sections */}
         {visibleSections.map((section) => {
-          const items = grouped[section.stage];
-          const badgeColors = getStageColors(section.stage);
+          const items = grouped[section.key];
+          const badgeColors = getStageColors(section.key);
 
           return (
-            <View key={section.stage} style={styles.sectionBlock}>
+            <View key={section.key} style={styles.sectionBlock}>
               <View style={styles.sectionHeader}>
                 <View style={styles.sectionTitleLeft}>
                   <View
@@ -244,7 +278,7 @@ export default function ProgressScreen() {
                       { color: colors.mutedForeground },
                     ]}
                   >
-                    No Sunnahs in {section.title.toLowerCase()} yet.
+                    No Sunnahs in {section.title} yet.
                   </Text>
                 </View>
               ) : (
@@ -280,7 +314,7 @@ export default function ProgressScreen() {
                             styles.quickAction,
                             {
                               backgroundColor:
-                                section.stage === 'want_to_practice'
+                                section.key === 'want_to_practice'
                                   ? colors.primary
                                   : colors.secondary,
                               opacity: pressed ? 0.8 : 1,
@@ -292,7 +326,7 @@ export default function ProgressScreen() {
                               styles.quickActionText,
                               {
                                 color:
-                                  section.stage === 'want_to_practice'
+                                  section.key === 'want_to_practice'
                                     ? colors.primaryForeground
                                     : colors.secondaryForeground,
                               },

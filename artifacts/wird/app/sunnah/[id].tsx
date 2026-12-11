@@ -97,7 +97,8 @@ export default function SunnahDetailScreen() {
     if (Platform.OS !== 'web') {
       Haptics.selectionAsync().catch(() => {});
     }
-    setSunnahStage(item.id, stage);
+    // Toggle off back to unclicked if tapping the already-selected stage
+    setSunnahStage(item.id, item.stage === stage ? undefined : stage);
   };
 
   const handleSaveNote = () => {

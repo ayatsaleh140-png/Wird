@@ -10,13 +10,15 @@ import {
 } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, G, Rect } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 import { useColors } from '@/hooks/useColors';
 import { QURAN_3_31 } from '@/data/sunnahs';
 import { formatDateKey, useWird } from '@/context/WirdContext';
 
+const WIRD_LOGO = require('@/assets/images/icon.png');
 const SERIF_FONT = Platform.OS === 'ios' ? 'Georgia' : 'serif';
 
 function getMood(ratio: number): 'happy' | 'neutral' | 'sad' {
@@ -162,7 +164,7 @@ export default function DailyWirdHeroScreen() {
         contentContainerStyle={{ paddingBottom: bottomPadding }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Deep Botanical Green Hero Section (matching reference design) */}
+        {/* Deep Botanical Green Hero Section */}
         <View
           style={[
             styles.heroSection,
@@ -172,35 +174,34 @@ export default function DailyWirdHeroScreen() {
             },
           ]}
         >
-          {/* Subtle Geometric Rub el Hizb Watermark in top-right */}
-          <View pointerEvents="none" style={styles.watermarkTopRight}>
-            <Svg width={180} height={180} viewBox="0 0 180 180">
-              <G opacity={0.14} stroke={colors.forestMuted} strokeWidth={6} fill="none">
-                <Rect x={34} y={34} width={112} height={112} rx={16} />
-                <Rect
-                  x={34}
-                  y={34}
-                  width={112}
-                  height={112}
-                  rx={16}
-                  transform="rotate(45 90 90)"
-                />
-                <Circle cx={90} cy={90} r={30} />
-              </G>
-            </Svg>
-          </View>
-
-          {/* Header Top Bar: YOUR DAILY DEVOTION + Wird + Add */}
+          {/* Header Top Bar: YOUR DAILY DEVOTION + Wird + Plant Logo & Add */}
           <View style={styles.heroTopRow}>
             <View style={styles.heroBrandBlock}>
               <Text style={[styles.eyebrow, { color: colors.forestMuted }]}>
                 YOUR DAILY DEVOTION
               </Text>
-              <Text
-                style={[styles.heroTitle, { color: colors.forestForeground }]}
-              >
-                Wird
-              </Text>
+              <View style={styles.heroTitleLine}>
+                <Text
+                  style={[styles.heroTitle, { color: colors.forestForeground }]}
+                >
+                  Wird
+                </Text>
+                <View
+                  style={[
+                    styles.heroLogoBadge,
+                    {
+                      borderColor: colors.forestMuted,
+                      backgroundColor: colors.background,
+                    },
+                  ]}
+                >
+                  <Image
+                    source={WIRD_LOGO}
+                    style={styles.heroLogoImg}
+                    contentFit="cover"
+                  />
+                </View>
+              </View>
             </View>
 
             <Pressable
@@ -588,11 +589,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     gap: 16,
   },
-  watermarkTopRight: {
-    position: 'absolute',
-    top: -18,
-    right: -34,
-  },
   heroTopRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -606,11 +602,28 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     letterSpacing: 2.2,
   },
+  heroTitleLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
   heroTitle: {
     fontSize: 44,
     lineHeight: 50,
     fontFamily: SERIF_FONT,
     letterSpacing: -0.5,
+  },
+  heroLogoBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    borderWidth: 1,
+    overflow: 'hidden',
+    marginTop: 4,
+  },
+  heroLogoImg: {
+    width: '100%',
+    height: '100%',
   },
   heroAddButton: {
     width: 38,

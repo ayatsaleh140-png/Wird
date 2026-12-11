@@ -10,16 +10,13 @@ import {
 } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
 import { useColors } from '@/hooks/useColors';
 import { QURAN_3_31 } from '@/data/sunnahs';
-import { getSunnahImage } from '@/data/categoryImages';
 import { formatDateKey, useWird } from '@/context/WirdContext';
 
-const WIRD_LOGO = require('@/assets/images/icon.png');
 const SERIF_FONT = Platform.OS === 'ios' ? 'Georgia' : 'serif';
 
 function getMood(ratio: number): 'happy' | 'neutral' | 'sad' {
@@ -125,13 +122,6 @@ export default function DailyWirdHeroScreen() {
     return count;
   }, [dailyHistory]);
 
-  const spotlightSunnah = useMemo(() => {
-    const nextUp = activeDailySunnahs.find(
-      (s) => s.todayCount < s.targetCount,
-    );
-    return nextUp ?? activeDailySunnahs[0] ?? sunnahs[0];
-  }, [activeDailySunnahs, sunnahs]);
-
   const handleToggle = (id: string) => {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -200,34 +190,17 @@ export default function DailyWirdHeroScreen() {
             </Svg>
           </View>
 
-          {/* Header Top Bar: YOUR DAILY DEVOTION + Wird + Logo & Add */}
+          {/* Header Top Bar: YOUR DAILY DEVOTION + Wird + Add */}
           <View style={styles.heroTopRow}>
             <View style={styles.heroBrandBlock}>
               <Text style={[styles.eyebrow, { color: colors.forestMuted }]}>
                 YOUR DAILY DEVOTION
               </Text>
-              <View style={styles.heroTitleLine}>
-                <Text
-                  style={[styles.heroTitle, { color: colors.forestForeground }]}
-                >
-                  Wird
-                </Text>
-                <View
-                  style={[
-                    styles.heroLogoBadge,
-                    {
-                      borderColor: colors.forestMuted,
-                      backgroundColor: colors.background,
-                    },
-                  ]}
-                >
-                  <Image
-                    source={WIRD_LOGO}
-                    style={styles.heroLogoImg}
-                    contentFit="cover"
-                  />
-                </View>
-              </View>
+              <Text
+                style={[styles.heroTitle, { color: colors.forestForeground }]}
+              >
+                Wird
+              </Text>
             </View>
 
             <Pressable
@@ -419,54 +392,6 @@ export default function DailyWirdHeroScreen() {
               ))}
             </View>
           </Pressable>
-
-          {/* Featured Sunnah Picture Widget */}
-          {spotlightSunnah ? (
-            <Pressable
-              onPress={() => router.push(`/sunnah/${spotlightSunnah.id}`)}
-              style={({ pressed }) => [
-                styles.spotlightWidget,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                  borderRadius: colors.radius + 2,
-                  opacity: pressed ? 0.92 : 1,
-                },
-              ]}
-            >
-              <Image
-                source={getSunnahImage(spotlightSunnah)}
-                style={[
-                  styles.spotlightImage,
-                  { backgroundColor: colors.secondary },
-                ]}
-                contentFit="cover"
-                transition={200}
-              />
-              <View style={styles.spotlightBody}>
-                <Text style={[styles.widgetEyebrow, { color: colors.primary }]}>
-                  NEXT IN YOUR WIRD
-                </Text>
-                <Text
-                  style={[styles.spotlightTitle, { color: colors.foreground }]}
-                  numberOfLines={2}
-                >
-                  {spotlightSunnah.title}
-                </Text>
-                <Text
-                  style={[styles.spotlightMeta, { color: colors.brown }]}
-                  numberOfLines={1}
-                >
-                  Tap for narration & dhikr
-                </Text>
-              </View>
-              <Feather
-                name="chevron-right"
-                size={18}
-                color={colors.mutedForeground}
-              />
-            </Pressable>
-          ) : null}
 
           {/* Three Compact Progress Mini-Widgets */}
           <View style={styles.miniWidgetRow}>
@@ -681,28 +606,11 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     letterSpacing: 2.2,
   },
-  heroTitleLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
   heroTitle: {
     fontSize: 44,
     lineHeight: 50,
     fontFamily: SERIF_FONT,
     letterSpacing: -0.5,
-  },
-  heroLogoBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    borderWidth: 1,
-    overflow: 'hidden',
-    marginTop: 4,
-  },
-  heroLogoImg: {
-    width: '100%',
-    height: '100%',
   },
   heroAddButton: {
     width: 38,
@@ -830,32 +738,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  spotlightWidget: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    padding: 11,
-    paddingRight: 14,
-    gap: 13,
-  },
-  spotlightImage: {
-    width: 68,
-    height: 68,
-    borderRadius: 13,
-  },
-  spotlightBody: {
-    flex: 1,
-    gap: 3,
-  },
-  spotlightTitle: {
-    fontSize: 15,
-    lineHeight: 20,
-    fontFamily: 'Inter_600SemiBold',
-  },
-  spotlightMeta: {
-    fontSize: 12,
-    fontFamily: 'Inter_500Medium',
   },
   miniWidgetRow: {
     flexDirection: 'row',

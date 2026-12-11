@@ -38,10 +38,12 @@ export interface SunnahItem {
 }
 
 export const QURAN_3_31 = {
-  arabic: 'قُلْ إِن كُنتُمْ تُحِبُّونَ اللَّهَ فَاتَّبِعُونِي يُحْبِبْكُمُ اللَّهُ',
-  english: 'Say, "If you love Allah, then follow me, Allah will love you."',
-  reference: "Qur'an 3:31",
-  surah: 'Surah Al-Imran · Verse 31',
+  arabic:
+    'قُلْ إِن كُنتُمْ تُحِبُّونَ اللَّهَ فَاتَّبِعُونِي يُحْبِبْكُمُ اللَّهُ وَيَغْفِرْ لَكُمْ ذُنُوبَكُمْ ۗ وَاللَّهُ غَفُورٌ رَّحِيمٌ',
+  english:
+    'Say, [O Muhammad], “If you should love Allah, then follow me, [so] Allah will love you and forgive you your sins. And Allah is Forgiving and Merciful.”',
+  reference: 'SURAH AL-IMRAN 3:31',
+  surah: 'SURAH AL-IMRAN 3:31',
 };
 
 export interface StageMeta {

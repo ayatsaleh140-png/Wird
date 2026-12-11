@@ -133,10 +133,15 @@ export function LaunchSplash({ onFinish }: LaunchSplashProps) {
             />
           </Animated.View>
 
-          {/* App Name */}
-          <Text style={[styles.appName, { color: colors.forestForeground }]}>
-            Wird
-          </Text>
+          {/* Eyebrow + App Name */}
+          <View style={styles.titleBlock}>
+            <Text style={[styles.eyebrow, { color: colors.forestMuted }]}>
+              YOUR DAILY DEVOTION
+            </Text>
+            <Text style={[styles.appName, { color: colors.forestForeground }]}>
+              Wird
+            </Text>
+          </View>
 
           <View
             style={[
@@ -225,10 +230,21 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  titleBlock: {
+    alignItems: 'center',
+    gap: 4,
+  },
+  eyebrow: {
+    fontSize: 11,
+    fontFamily: 'Inter_600SemiBold',
+    letterSpacing: 2.2,
+    textTransform: 'uppercase',
+    opacity: 0.9,
+  },
   appName: {
-    fontSize: 38,
-    fontFamily: 'Inter_700Bold',
-    letterSpacing: -0.8,
+    fontSize: 42,
+    fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
+    letterSpacing: -0.5,
   },
   divider: {
     width: 44,

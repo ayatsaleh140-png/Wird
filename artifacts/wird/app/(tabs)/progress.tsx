@@ -20,21 +20,18 @@ type ProgressFilter =
   | 'practiced'
   | 'mastered'
   | 'reviving'
-  | 'want_to_practice'
-  | 'unassigned';
-
-type SectionKey = ProgressStage | 'unassigned';
+  | 'want_to_practice';
 
 const SECTIONS: Array<{
-  key: SectionKey;
+  key: ProgressStage;
   title: string;
   actionLabel?: string;
   nextStage?: ProgressStage;
-  icon: 'repeat' | 'award' | 'refresh-cw' | 'bookmark' | 'circle';
+  icon: 'repeat' | 'award' | 'refresh-cw' | 'bookmark';
 }> = [
   {
     key: 'practiced',
-    title: 'Move to Daily Wird',
+    title: 'Practicing',
     actionLabel: 'Master',
     nextStage: 'mastered',
     icon: 'repeat',
@@ -47,21 +44,16 @@ const SECTIONS: Array<{
   {
     key: 'reviving',
     title: 'Reviving',
-    actionLabel: 'Daily Wird',
+    actionLabel: 'Practicing',
     nextStage: 'practiced',
     icon: 'refresh-cw',
   },
   {
     key: 'want_to_practice',
     title: 'Tried at Least Once',
-    actionLabel: 'Move to Daily Wird',
+    actionLabel: 'Practicing',
     nextStage: 'practiced',
     icon: 'bookmark',
-  },
-  {
-    key: 'unassigned',
-    title: 'Not Yet Selected',
-    icon: 'circle',
   },
 ];
 
@@ -69,7 +61,7 @@ export default function ProgressScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { sunnahs, countsByStage, unassignedCount, setSunnahStage } = useWird();
+  const { sunnahs, countsByStage, setSunnahStage } = useWird();
 
   const [filter, setFilter] = useState<ProgressFilter>('all');
 
@@ -77,22 +69,25 @@ export default function ProgressScreen() {
   const bottomPadding = Platform.OS === 'web' ? 104 : 110;
 
   const grouped = useMemo(() => {
-    const map: Record<SectionKey, SunnahItem[]> = {
+    const map: Record<ProgressStage, SunnahItem[]> = {
       practiced: [],
       mastered: [],
       reviving: [],
       want_to_practice: [],
-      unassigned: [],
     };
     for (const s of sunnahs) {
       if (s.stage) {
         map[s.stage].push(s);
-      } else {
-        map.unassigned.push(s);
       }
     }
     return map;
   }, [sunnahs]);
+
+  const totalTrackedCount =
+    countsByStage.practiced +
+    countsByStage.mastered +
+    countsByStage.reviving +
+    countsByStage.want_to_practice;
 
   const visibleSections = useMemo(
     () =>
@@ -111,7 +106,7 @@ export default function ProgressScreen() {
     setSunnahStage(id, next);
   };
 
-  const getStageColors = (key: SectionKey) => {
+  const getStageColors = (key: ProgressStage) => {
     if (key === 'practiced') {
       return { fg: colors.primary, bg: colors.accent };
     }
@@ -121,10 +116,7 @@ export default function ProgressScreen() {
     if (key === 'reviving') {
       return { fg: colors.brown, bg: colors.brownLight };
     }
-    if (key === 'want_to_practice') {
-      return { fg: colors.secondaryForeground, bg: colors.secondary };
-    }
-    return { fg: colors.mutedForeground, bg: colors.muted };
+    return { fg: colors.secondaryForeground, bg: colors.secondary };
   };
 
   return (
@@ -145,7 +137,7 @@ export default function ProgressScreen() {
             <Text
               style={[styles.pageSubtitle, { color: colors.mutedForeground }]}
             >
-              Tap any Sunnah to select its progress stage
+              Practicing, mastered, reviving, and tried at least once
             </Text>
           </View>
           <Pressable
@@ -171,10 +163,10 @@ export default function ProgressScreen() {
         >
           {(
             [
-              { key: 'all', label: `All (${sunnahs.length})` },
+              { key: 'all', label: `All (${totalTrackedCount})` },
               {
                 key: 'practiced',
-                label: `Daily Wird (${countsByStage.practiced})`,
+                label: `Practicing (${countsByStage.practiced})`,
               },
               {
                 key: 'mastered',
@@ -187,10 +179,6 @@ export default function ProgressScreen() {
               {
                 key: 'want_to_practice',
                 label: `Tried Once (${countsByStage.want_to_practice})`,
-              },
-              {
-                key: 'unassigned',
-                label: `Not Selected (${unassignedCount})`,
               },
             ] as const
           ).map((tab) => {

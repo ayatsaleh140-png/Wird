@@ -9,12 +9,15 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
 import { QURAN_3_31, SunnahItem } from '@/data/sunnahs';
 import { useWird } from '@/context/WirdContext';
 import { SunnahCard } from '@/components/SunnahCard';
+
+const WIRD_LOGO = require('@/assets/images/icon.png');
 
 function formatTodayLabel(): string {
   return new Date().toLocaleDateString('en-US', {
@@ -45,11 +48,28 @@ export default function DailyWirdScreen() {
 
   const renderHeader = () => (
     <View style={[styles.header, { paddingTop: topPadding }]}>
-      {/* Front page title + Surah Al-Imran 3:31 subtitle */}
+      {/* Front page title + logo + Surah Al-Imran 3:31 subtitle */}
       <View style={styles.titleRow}>
-        <Text style={[styles.appTitle, { color: colors.foreground }]}>
-          Wird
-        </Text>
+        <View style={styles.brandGroup}>
+          <View
+            style={[
+              styles.logoBadge,
+              {
+                borderColor: colors.border,
+                backgroundColor: colors.card,
+              },
+            ]}
+          >
+            <Image
+              source={WIRD_LOGO}
+              style={styles.logoImg}
+              contentFit="cover"
+            />
+          </View>
+          <Text style={[styles.appTitle, { color: colors.foreground }]}>
+            Wird
+          </Text>
+        </View>
         <Pressable
           testID="add-sunnah-button"
           accessibilityLabel="Add Sunnah"
@@ -185,6 +205,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  brandGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  logoBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  logoImg: {
+    width: '100%',
+    height: '100%',
   },
   appTitle: {
     fontSize: 32,

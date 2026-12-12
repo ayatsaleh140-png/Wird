@@ -111,6 +111,10 @@ interface WirdContextValue {
   updateNote: (id: string, note: string) => void;
   addCustomSunnah: (input: AddSunnahInput) => string;
   deleteCustomSunnah: (id: string) => void;
+  restoreSnapshot: (
+    nextSunnahs: SunnahItem[],
+    nextHistory: DailyHistoryMap,
+  ) => void;
 }
 
 const WirdContext = createContext<WirdContextValue | undefined>(undefined);
@@ -295,6 +299,15 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
     [updateState],
   );
 
+  const restoreSnapshot = useCallback(
+    (nextSunnahs: SunnahItem[], nextHistory: DailyHistoryMap) => {
+      setSunnahs(nextSunnahs);
+      setDailyHistory(nextHistory);
+      persistAll(nextSunnahs, nextHistory);
+    },
+    [persistAll],
+  );
+
   const activeDailySunnahs = useMemo(
     () => sunnahs.filter((s) => isActiveDailyStage(s.stage)),
     [sunnahs],
@@ -344,6 +357,7 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
       updateNote,
       addCustomSunnah,
       deleteCustomSunnah,
+      restoreSnapshot,
     }),
     [
       sunnahs,
@@ -362,6 +376,7 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
       updateNote,
       addCustomSunnah,
       deleteCustomSunnah,
+      restoreSnapshot,
     ],
   );
 

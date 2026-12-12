@@ -7,6 +7,7 @@ import React, {
   useState,
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ContactType } from '@/lib/syncApi';
 
 const SETTINGS_STORAGE_KEY = '@wird_settings_v1';
 
@@ -36,6 +37,9 @@ export interface WirdSettings {
   language: AppLanguage;
   profileName: string;
   profileIntention: string;
+  contactType?: ContactType;
+  contactValue?: string;
+  lastSyncedAt?: string;
   notificationsEnabled: boolean;
   morningReminder: boolean;
   eveningReminder: boolean;
@@ -57,6 +61,14 @@ interface SettingsContextValue extends WirdSettings {
   setThemeMode: (mode: ThemeMode) => void;
   setLanguage: (lang: AppLanguage) => void;
   updateProfile: (name: string, intention: string) => void;
+  connectContact: (
+    contactType: ContactType,
+    contactValue: string,
+    syncedAt?: string,
+  ) => void;
+  disconnectContact: () => void;
+  setLastSyncedAt: (syncedAt: string) => void;
+  applyRestoredSettings: (patch: Partial<WirdSettings>) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setMorningReminder: (enabled: boolean) => void;
   setEveningReminder: (enabled: boolean) => void;
@@ -111,6 +123,36 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     [patchSettings],
   );
 
+  const connectContact = useCallback(
+    (contactType: ContactType, contactValue: string, syncedAt?: string) =>
+      patchSettings({
+        contactType,
+        contactValue,
+        lastSyncedAt: syncedAt ?? new Date().toISOString(),
+      }),
+    [patchSettings],
+  );
+
+  const disconnectContact = useCallback(
+    () =>
+      patchSettings({
+        contactType: undefined,
+        contactValue: undefined,
+        lastSyncedAt: undefined,
+      }),
+    [patchSettings],
+  );
+
+  const setLastSyncedAt = useCallback(
+    (lastSyncedAt: string) => patchSettings({ lastSyncedAt }),
+    [patchSettings],
+  );
+
+  const applyRestoredSettings = useCallback(
+    (patch: Partial<WirdSettings>) => patchSettings(patch),
+    [patchSettings],
+  );
+
   const setNotificationsEnabled = useCallback(
     (notificationsEnabled: boolean) => patchSettings({ notificationsEnabled }),
     [patchSettings],
@@ -137,6 +179,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       setThemeMode,
       setLanguage,
       updateProfile,
+      connectContact,
+      disconnectContact,
+      setLastSyncedAt,
+      applyRestoredSettings,
       setNotificationsEnabled,
       setMorningReminder,
       setEveningReminder,
@@ -147,6 +193,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       setThemeMode,
       setLanguage,
       updateProfile,
+      connectContact,
+      disconnectContact,
+      setLastSyncedAt,
+      applyRestoredSettings,
       setNotificationsEnabled,
       setMorningReminder,
       setEveningReminder,

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
@@ -21,6 +22,41 @@ import {
   ThemeMode,
   useSettings,
 } from '@/context/SettingsContext';
+import { useWird } from '@/context/WirdContext';
+import {
+  ContactType,
+  RestoreResponse,
+  restoreWirdProfile,
+  syncWirdProfile,
+} from '@/lib/syncApi';
+
+function validateContact(type: ContactType, value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return type === 'email'
+      ? 'Please enter your email address.'
+      : 'Please enter your phone number.';
+  }
+  if (type === 'email') {
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    return emailOk ? null : 'Please enter a valid email address.';
+  }
+  const digits = trimmed.replace(/\D/g, '');
+  return digits.length >= 7 ? null : 'Please enter a valid phone number.';
+}
+
+function formatSyncedTime(iso?: string): string {
+  if (!iso) return 'Just now';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  } catch {
+    return 'Synced';
+  }
+}
 
 export default function SettingsScreen() {
   const colors = useColors();
@@ -32,6 +68,9 @@ export default function SettingsScreen() {
     language,
     profileName,
     profileIntention,
+    contactType,
+    contactValue,
+    lastSyncedAt,
     notificationsEnabled,
     morningReminder,
     eveningReminder,
@@ -39,18 +78,35 @@ export default function SettingsScreen() {
     setThemeMode,
     setLanguage,
     updateProfile,
+    connectContact,
+    disconnectContact,
+    setLastSyncedAt,
+    applyRestoredSettings,
     setNotificationsEnabled,
     setMorningReminder,
     setEveningReminder,
     setReminderTime,
   } = useSettings();
 
+  const { sunnahs, dailyHistory, restoreSnapshot } = useWird();
+
   const [nameDraft, setNameDraft] = useState<string>(profileName);
   const [intentionDraft, setIntentionDraft] =
     useState<string>(profileIntention);
-  const [profileSaved, setProfileSaved] = useState<boolean>(false);
+  const [selectedContactType, setSelectedContactType] = useState<ContactType>(
+    contactType ?? 'email',
+  );
+  const [contactDraft, setContactDraft] = useState<string>(contactValue ?? '');
+  const [syncBusy, setSyncBusy] = useState<boolean>(false);
+  const [syncError, setSyncError] = useState<string>('');
+  const [syncMessage, setSyncMessage] = useState<string>('');
+  const [pendingRestore, setPendingRestore] = useState<RestoreResponse | null>(
+    null,
+  );
 
   const bottomPad = Platform.OS === 'web' ? 48 : Math.max(insets.bottom, 24) + 16;
+
+  const isConnected = Boolean(contactType && contactValue);
 
   const initials = (nameDraft.trim() || 'Wird')
     .split(/\s+/)
@@ -58,15 +114,180 @@ export default function SettingsScreen() {
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('');
 
-  const handleSaveProfile = () => {
-    updateProfile(nameDraft.trim(), intentionDraft.trim());
-    setProfileSaved(true);
+  const handleBackToDaily = () => {
+    router.replace('/(tabs)');
+  };
+
+  const performCloudSync = async (
+    type: ContactType,
+    value: string,
+    name: string,
+    intention: string,
+  ) => {
+    const res = await syncWirdProfile({
+      contactType: type,
+      contactValue: value.trim(),
+      profileName: name.trim(),
+      profileIntention: intention.trim(),
+      wirdData: {
+        sunnahs,
+        dailyHistory,
+        settings: {
+          themeMode,
+          language,
+          notificationsEnabled,
+          morningReminder,
+          eveningReminder,
+          reminderTime,
+        },
+      },
+    });
+    connectContact(type, value.trim(), res.syncedAt);
+    setLastSyncedAt(res.syncedAt);
+    setPendingRestore(null);
+    setSyncMessage('Profile connected and data backed up.');
     if (Platform.OS !== 'web') {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
         () => {},
       );
     }
-    setTimeout(() => setProfileSaved(false), 1800);
+  };
+
+  const handleConnectAndSave = async () => {
+    setSyncError('');
+    setSyncMessage('');
+    updateProfile(nameDraft.trim(), intentionDraft.trim());
+
+    const validationError = validateContact(selectedContactType, contactDraft);
+    if (validationError) {
+      setSyncError(validationError);
+      return;
+    }
+
+    setSyncBusy(true);
+    try {
+      const existing = await restoreWirdProfile(
+        selectedContactType,
+        contactDraft.trim(),
+      );
+      if (existing.found && existing.wirdData?.sunnahs) {
+        setPendingRestore(existing);
+      } else {
+        await performCloudSync(
+          selectedContactType,
+          contactDraft.trim(),
+          nameDraft,
+          intentionDraft,
+        );
+      }
+    } catch (err) {
+      setSyncError(
+        err instanceof Error ? err.message : 'Unable to connect right now.',
+      );
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const handleApplyRestoredBackup = (backup: RestoreResponse) => {
+    if (backup.wirdData?.sunnahs) {
+      restoreSnapshot(
+        backup.wirdData.sunnahs,
+        backup.wirdData.dailyHistory ?? {},
+      );
+    }
+    const restoredName = backup.profileName ?? nameDraft;
+    const restoredIntention = backup.profileIntention ?? intentionDraft;
+    setNameDraft(restoredName);
+    setIntentionDraft(restoredIntention);
+    updateProfile(restoredName, restoredIntention);
+
+    if (backup.wirdData?.settings) {
+      const s = backup.wirdData.settings;
+      applyRestoredSettings({
+        ...(s.themeMode === 'light' || s.themeMode === 'dark'
+          ? { themeMode: s.themeMode }
+          : {}),
+        ...(typeof s.language === 'string'
+          ? { language: s.language as AppLanguage }
+          : {}),
+        ...(typeof s.notificationsEnabled === 'boolean'
+          ? { notificationsEnabled: s.notificationsEnabled }
+          : {}),
+        ...(typeof s.morningReminder === 'boolean'
+          ? { morningReminder: s.morningReminder }
+          : {}),
+        ...(typeof s.eveningReminder === 'boolean'
+          ? { eveningReminder: s.eveningReminder }
+          : {}),
+        ...(typeof s.reminderTime === 'string'
+          ? { reminderTime: s.reminderTime }
+          : {}),
+      });
+    }
+
+    connectContact(
+      backup.contactType ?? selectedContactType,
+      backup.contactValue ?? contactDraft.trim(),
+      backup.updatedAt,
+    );
+    setPendingRestore(null);
+    setSyncMessage('Your saved Wird data has been restored.');
+    if (Platform.OS !== 'web') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
+        () => {},
+      );
+    }
+  };
+
+  const handleSyncNow = async () => {
+    if (!contactType || !contactValue) return;
+    setSyncError('');
+    setSyncMessage('');
+    updateProfile(nameDraft.trim(), intentionDraft.trim());
+    setSyncBusy(true);
+    try {
+      await performCloudSync(
+        contactType,
+        contactValue,
+        nameDraft,
+        intentionDraft,
+      );
+    } catch (err) {
+      setSyncError(
+        err instanceof Error ? err.message : 'Unable to sync right now.',
+      );
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const handleRestoreNow = async () => {
+    if (!contactType || !contactValue) return;
+    setSyncError('');
+    setSyncMessage('');
+    setSyncBusy(true);
+    try {
+      const existing = await restoreWirdProfile(contactType, contactValue);
+      if (existing.found) {
+        handleApplyRestoredBackup(existing);
+      } else {
+        setSyncError('No saved backup found yet for this contact.');
+      }
+    } catch (err) {
+      setSyncError(
+        err instanceof Error ? err.message : 'Unable to restore right now.',
+      );
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const handleDisconnect = () => {
+    disconnectContact();
+    setPendingRestore(null);
+    setSyncMessage('');
+    setSyncError('');
   };
 
   const handleThemeChange = (mode: ThemeMode) => {
@@ -97,11 +318,19 @@ export default function SettingsScreen() {
           },
           headerLeft: () => (
             <Pressable
-              onPress={() => router.back()}
+              testID="settings-back-daily"
+              onPress={handleBackToDaily}
               hitSlop={10}
-              accessibilityLabel="Close settings"
+              accessibilityLabel="Back to Daily Wird"
+              style={({ pressed }) => [
+                styles.backBtn,
+                { opacity: pressed ? 0.65 : 1 },
+              ]}
             >
-              <Feather name="x" size={22} color={colors.foreground} />
+              <Feather name="arrow-left" size={20} color={colors.primary} />
+              <Text style={[styles.backBtnText, { color: colors.primary }]}>
+                Daily Wird
+              </Text>
             </Pressable>
           ),
         }}
@@ -112,7 +341,7 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* 1. Profile Section */}
+        {/* 1. Profile & Cloud Data Backup */}
         <View
           style={[
             styles.card,
@@ -127,13 +356,24 @@ export default function SettingsScreen() {
             <View style={styles.sectionTitleGroup}>
               <Feather name="user" size={15} color={colors.primary} />
               <Text style={[styles.sectionLabel, { color: colors.brown }]}>
-                Profile
+                Profile & Backup
               </Text>
             </View>
-            {profileSaved ? (
-              <Text style={[styles.savedBadge, { color: colors.primary }]}>
-                Saved
-              </Text>
+            {isConnected ? (
+              <View
+                style={[styles.syncedPill, { backgroundColor: colors.accent }]}
+              >
+                <Feather
+                  name="check-circle"
+                  size={12}
+                  color={colors.primary}
+                />
+                <Text
+                  style={[styles.syncedPillText, { color: colors.primary }]}
+                >
+                  Backed Up
+                </Text>
+              </View>
             ) : null}
           </View>
 
@@ -190,25 +430,317 @@ export default function SettingsScreen() {
             />
           </View>
 
-          <Pressable
-            onPress={handleSaveProfile}
-            style={({ pressed }) => [
-              styles.saveProfileBtn,
-              {
-                backgroundColor: colors.primary,
-                opacity: pressed ? 0.85 : 1,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.saveProfileText,
-                { color: colors.primaryForeground },
-              ]}
-            >
-              Save Profile
+          <View style={[styles.hairline, { backgroundColor: colors.border }]} />
+
+          {/* Connect Email or Phone Number */}
+          {isConnected ? (
+            <View style={styles.connectedBox}>
+              <View style={styles.connectedRow}>
+                <Feather
+                  name={contactType === 'email' ? 'mail' : 'phone'}
+                  size={16}
+                  color={colors.primary}
+                />
+                <View style={styles.connectedInfo}>
+                  <Text
+                    style={[
+                      styles.connectedValue,
+                      { color: colors.foreground },
+                    ]}
+                  >
+                    {contactValue}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.connectedMeta,
+                      { color: colors.mutedForeground },
+                    ]}
+                  >
+                    Last saved · {formatSyncedTime(lastSyncedAt)}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.connectedActions}>
+                <Pressable
+                  onPress={handleSyncNow}
+                  disabled={syncBusy}
+                  style={({ pressed }) => [
+                    styles.actionBtnPrimary,
+                    {
+                      backgroundColor: colors.primary,
+                      opacity: pressed || syncBusy ? 0.75 : 1,
+                    },
+                  ]}
+                >
+                  {syncBusy ? (
+                    <ActivityIndicator
+                      size="small"
+                      color={colors.primaryForeground}
+                    />
+                  ) : (
+                    <Text
+                      style={[
+                        styles.actionBtnPrimaryText,
+                        { color: colors.primaryForeground },
+                      ]}
+                    >
+                      Save & Sync Now
+                    </Text>
+                  )}
+                </Pressable>
+
+                <Pressable
+                  onPress={handleRestoreNow}
+                  disabled={syncBusy}
+                  style={({ pressed }) => [
+                    styles.actionBtnSecondary,
+                    {
+                      backgroundColor: colors.secondary,
+                      opacity: pressed || syncBusy ? 0.75 : 1,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.actionBtnSecondaryText,
+                      { color: colors.secondaryForeground },
+                    ]}
+                  >
+                    Restore
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={handleDisconnect}
+                  disabled={syncBusy}
+                  hitSlop={6}
+                  style={({ pressed }) => [
+                    styles.disconnectBtn,
+                    { opacity: pressed ? 0.6 : 1 },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.disconnectText,
+                      { color: colors.mutedForeground },
+                    ]}
+                  >
+                    Change
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : (
+            <View style={styles.connectForm}>
+              <Text
+                style={[styles.fieldHint, { color: colors.mutedForeground }]}
+              >
+                Connect your email or phone number to keep your Wird progress
+                backed up
+              </Text>
+
+              <View style={styles.contactTypeRow}>
+                {(
+                  [
+                    { key: 'email', label: 'Email', icon: 'mail' },
+                    { key: 'phone', label: 'Phone Number', icon: 'phone' },
+                  ] as const
+                ).map((opt) => {
+                  const active = selectedContactType === opt.key;
+                  return (
+                    <Pressable
+                      key={opt.key}
+                      onPress={() => {
+                        setSelectedContactType(opt.key);
+                        setSyncError('');
+                        setPendingRestore(null);
+                      }}
+                      style={[
+                        styles.contactTypeTab,
+                        {
+                          backgroundColor: active
+                            ? colors.accent
+                            : colors.muted,
+                          borderColor: active ? colors.primary : colors.border,
+                        },
+                      ]}
+                    >
+                      <Feather
+                        name={opt.icon}
+                        size={14}
+                        color={
+                          active ? colors.primary : colors.mutedForeground
+                        }
+                      />
+                      <Text
+                        style={[
+                          styles.contactTypeText,
+                          {
+                            color: active
+                              ? colors.accentForeground
+                              : colors.secondaryForeground,
+                          },
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <TextInput
+                testID="profile-contact-input"
+                value={contactDraft}
+                onChangeText={(v) => {
+                  setContactDraft(v);
+                  if (syncError) setSyncError('');
+                  if (pendingRestore) setPendingRestore(null);
+                }}
+                placeholder={
+                  selectedContactType === 'email'
+                    ? 'name@example.com'
+                    : '+1 (555) 123-4567'
+                }
+                placeholderTextColor={colors.mutedForeground}
+                keyboardType={
+                  selectedContactType === 'email'
+                    ? 'email-address'
+                    : 'phone-pad'
+                }
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.background,
+                    borderColor: colors.border,
+                    color: colors.foreground,
+                  },
+                ]}
+              />
+
+              {pendingRestore ? (
+                <View
+                  style={[
+                    styles.restoreBanner,
+                    {
+                      backgroundColor: colors.accent,
+                      borderColor: colors.primary,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.restoreBannerTitle,
+                      { color: colors.accentForeground },
+                    ]}
+                  >
+                    Saved Wird backup found
+                  </Text>
+                  <Text
+                    style={[
+                      styles.restoreBannerSub,
+                      { color: colors.foreground },
+                    ]}
+                  >
+                    Would you like to restore your previous progress or save
+                    this device instead?
+                  </Text>
+                  <View style={styles.restoreBannerActions}>
+                    <Pressable
+                      onPress={() => handleApplyRestoredBackup(pendingRestore)}
+                      style={[
+                        styles.actionBtnPrimary,
+                        { backgroundColor: colors.primary },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.actionBtnPrimaryText,
+                          { color: colors.primaryForeground },
+                        ]}
+                      >
+                        Restore Data
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() =>
+                        performCloudSync(
+                          selectedContactType,
+                          contactDraft.trim(),
+                          nameDraft,
+                          intentionDraft,
+                        )
+                      }
+                      style={[
+                        styles.actionBtnSecondary,
+                        { backgroundColor: colors.card },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.actionBtnSecondaryText,
+                          { color: colors.foreground },
+                        ]}
+                      >
+                        Save This Device
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : (
+                <Pressable
+                  testID="connect-profile-button"
+                  onPress={handleConnectAndSave}
+                  disabled={syncBusy}
+                  style={({ pressed }) => [
+                    styles.connectSubmitBtn,
+                    {
+                      backgroundColor: colors.primary,
+                      opacity: pressed || syncBusy ? 0.8 : 1,
+                    },
+                  ]}
+                >
+                  {syncBusy ? (
+                    <ActivityIndicator
+                      size="small"
+                      color={colors.primaryForeground}
+                    />
+                  ) : (
+                    <>
+                      <Feather
+                        name="cloud"
+                        size={15}
+                        color={colors.primaryForeground}
+                      />
+                      <Text
+                        style={[
+                          styles.connectSubmitText,
+                          { color: colors.primaryForeground },
+                        ]}
+                      >
+                        Connect & Keep My Data
+                      </Text>
+                    </>
+                  )}
+                </Pressable>
+              )}
+            </View>
+          )}
+
+          {syncError ? (
+            <Text style={[styles.errorText, { color: colors.destructive }]}>
+              {syncError}
             </Text>
-          </Pressable>
+          ) : null}
+
+          {syncMessage ? (
+            <Text style={[styles.successText, { color: colors.primary }]}>
+              {syncMessage}
+            </Text>
+          ) : null}
         </View>
 
         {/* 2. Appearance (Light Mode / Dark Mode) */}
@@ -452,10 +984,7 @@ export default function SettingsScreen() {
           {notificationsEnabled ? (
             <>
               <View
-                style={[
-                  styles.hairline,
-                  { backgroundColor: colors.border },
-                ]}
+                style={[styles.hairline, { backgroundColor: colors.border }]}
               />
 
               <View style={styles.toggleRow}>
@@ -480,10 +1009,7 @@ export default function SettingsScreen() {
               </View>
 
               <View
-                style={[
-                  styles.hairline,
-                  { backgroundColor: colors.border },
-                ]}
+                style={[styles.hairline, { backgroundColor: colors.border }]}
               />
 
               <View style={styles.toggleRow}>
@@ -508,10 +1034,7 @@ export default function SettingsScreen() {
               </View>
 
               <View
-                style={[
-                  styles.hairline,
-                  { backgroundColor: colors.border },
-                ]}
+                style={[styles.hairline, { backgroundColor: colors.border }]}
               />
 
               <View style={styles.fieldGroup}>
@@ -568,6 +1091,16 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingRight: 8,
+  },
+  backBtnText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+  },
   content: {
     paddingHorizontal: 18,
     paddingTop: 10,
@@ -594,8 +1127,16 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
-  savedBadge: {
-    fontSize: 12,
+  syncedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  syncedPillText: {
+    fontSize: 11,
     fontFamily: 'Inter_600SemiBold',
   },
   profileTopRow: {
@@ -622,6 +1163,7 @@ const styles = StyleSheet.create({
   },
   fieldHint: {
     fontSize: 12,
+    lineHeight: 17,
     fontFamily: 'Inter_500Medium',
   },
   input: {
@@ -633,17 +1175,120 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
   },
   intentionInput: {
-    minHeight: 62,
+    minHeight: 58,
     textAlignVertical: 'top',
   },
-  saveProfileBtn: {
-    alignSelf: 'flex-end',
-    paddingHorizontal: 16,
+  connectForm: {
+    gap: 10,
+  },
+  contactTypeRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  contactTypeTab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  contactTypeText: {
+    fontSize: 13,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  connectSubmitBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  connectSubmitText: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  connectedBox: {
+    gap: 12,
+  },
+  connectedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  connectedInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  connectedValue: {
+    fontSize: 14.5,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  connectedMeta: {
+    fontSize: 12,
+    fontFamily: 'Inter_400Regular',
+  },
+  connectedActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  actionBtnPrimary: {
+    paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
   },
-  saveProfileText: {
-    fontSize: 13,
+  actionBtnPrimaryText: {
+    fontSize: 12.5,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  actionBtnSecondary: {
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderRadius: 999,
+  },
+  actionBtnSecondaryText: {
+    fontSize: 12.5,
+    fontFamily: 'Inter_600SemiBold',
+  },
+  disconnectBtn: {
+    marginLeft: 'auto',
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+  },
+  disconnectText: {
+    fontSize: 12.5,
+    fontFamily: 'Inter_500Medium',
+  },
+  restoreBanner: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    gap: 8,
+  },
+  restoreBannerTitle: {
+    fontSize: 13.5,
+    fontFamily: 'Inter_700Bold',
+  },
+  restoreBannerSub: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    fontFamily: 'Inter_400Regular',
+  },
+  restoreBannerActions: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 2,
+  },
+  errorText: {
+    fontSize: 12.5,
+    fontFamily: 'Inter_500Medium',
+  },
+  successText: {
+    fontSize: 12.5,
     fontFamily: 'Inter_600SemiBold',
   },
   themeRow: {

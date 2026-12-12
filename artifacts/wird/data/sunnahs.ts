@@ -559,4 +559,331 @@ export const INITIAL_SUNNAHS: SunnahItem[] = [
     todayCount: 0,
     totalPractices: 7,
   },
+
+  // --- ADDITIONAL AUTHENTIC SUNNAHS (18) ---
+  {
+    id: 'sunnah-washing-hands-waking',
+    title: 'Washing Both Hands Three Times Upon Waking',
+    category: 'Morning & Waking',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 162 · Sahih Muslim 278',
+    narrator: 'Abu Hurayrah (may Allah be pleased with him)',
+    translation:
+      'Beginning the morning with physical purity by washing both hands three times upon waking from night sleep.',
+    howToPractice:
+      'Upon getting up from sleep, wash both hands three times before dipping them into any water vessel or starting your morning routine.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said: When any one of you wakes up from sleep, let him not dip his hand into the vessel until he washes it three times, for he does not know where his hand spent the night.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-morning-dhikr-tahlil',
+    title: 'Reciting La ilaha illallah Wahdahu La Sharika Lah (100 Times)',
+    category: 'Morning & Waking',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 3293 · Sahih Muslim 2691',
+    narrator: 'Abu Hurayrah (may Allah be pleased with him)',
+    arabic:
+      'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+    transliteration:
+      "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa 'ala kulli shay'in Qadir",
+    translation:
+      'None has the right to be worshipped except Allah alone, without partner. To Him belongs all sovereignty and praise, and He is over all things omnipotent.',
+    howToPractice:
+      'Recite 100 times in the morning or spread calmly across the day using the built-in counter.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said: Whoever says this one hundred times in a day will have the reward of freeing ten slaves, one hundred good deeds written for him, one hundred sins erased, and it will be a protection for him from Shaytan throughout that day until evening.',
+    targetCount: 100,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-starting-right',
+    title: 'Beginning with the Right Side in Dressing & Purification',
+    category: 'Morning & Waking',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 168 · Sahih Muslim 268',
+    narrator: 'Aishah (may Allah be pleased with her)',
+    translation:
+      'Intentionally starting with the right side when putting on shoes, combing hair, dressing, and making wudu.',
+    howToPractice:
+      'Each morning when putting on clothes, shoes, or making wudu, consciously begin with your right side with love for the Prophetic way.',
+    hadithExcerpt:
+      'Aishah reported: The Prophet (peace be upon him) loved to begin with the right in putting on his sandals, combing his hair, performing his purification, and in all of his affairs.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-entering-home-dhikr',
+    title: 'Mentioning Allah’s Name Upon Entering the Home',
+    category: 'Morning & Waking',
+    source: 'Sahih Muslim',
+    reference: 'Sahih Muslim 2018',
+    narrator: 'Jabir ibn Abdullah (may Allah be pleased with them)',
+    arabic: 'بِسْمِ اللَّهِ',
+    transliteration: 'Bismillah',
+    translation: 'In the name of Allah.',
+    howToPractice:
+      'Say Bismillah and greet your household with Salam whenever you step through the door of your home.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said: When a person enters his home and mentions the Name of Allah upon entering and when eating, Shaytan says to his companions: You have no place to stay for the night and no dinner here.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-twelve-rawatib',
+    title: 'Twelve Voluntary Sunnah Rak\'ahs (Rawatib)',
+    category: 'Dhikr & Prayer',
+    source: 'Sahih Muslim',
+    reference: 'Sahih Muslim 728',
+    narrator: 'Umm Habibah (may Allah be pleased with her)',
+    translation:
+      'Praying twelve voluntary rak\'ahs attached to the daily obligatory prayers: 2 before Fajr, 4 before Dhuhr, 2 after Dhuhr, 2 after Maghrib, and 2 after Isha.',
+    howToPractice:
+      'Guard these twelve regular Sunnah rak\'ahs around your five daily prayers so they become a peaceful anchor throughout your day.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said: Whoever prays twelve voluntary rak\'ahs in a day and night will have a house built for him in Paradise.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-answering-adhan',
+    title: 'Repeating After the Adhan & Making Du\'a Afterward',
+    category: 'Dhikr & Prayer',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 611, 614 · Sahih Muslim 383',
+    narrator: 'Abu Sa\'id al-Khudri & Jabir (may Allah be pleased with them)',
+    arabic:
+      'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ',
+    transliteration:
+      "Allahumma Rabba hadhihid-da'watit-tammah, was-salatil-qa'imah, ati Muhammadanil-wasilata wal-fadilah...",
+    translation:
+      'O Allah, Lord of this perfect call and established prayer, grant Muhammad the Wasilah and excellence, and raise him to the praised station You promised him.',
+    howToPractice:
+      'Pause when you hear the adhan, repeat each phrase softly (saying La hawla wa la quwwata illa billah for Hayya alas-salah / al-falah), send Salawat, and recite the du\'a.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said: When you hear the call to prayer, repeat what the mu\'adhdhin says. And whoever says the supplication after the adhan will be eligible for my intercession on the Day of Resurrection.',
+    targetCount: 5,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-two-rakahs-wudu',
+    title: 'Two Rak\'ahs After Performing Wudu',
+    category: 'Dhikr & Prayer',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 1149 · Sahih Muslim 2458',
+    narrator: 'Abu Hurayrah (may Allah be pleased with him)',
+    translation:
+      'Praying two calm, focused rak\'ahs right after completing ablution (wudu).',
+    howToPractice:
+      'After finishing wudu, stand and pray two light rak\'ahs with an attentive heart whenever it is not a prohibited prayer time.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) asked Bilal about his most hopeful deed after hearing his footsteps in Paradise; Bilal replied: Whenever I make wudu by day or night, I pray with that wudu as much as is written for me.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-la-hawla',
+    title: 'Reciting La Hawla wa La Quwwata Illa Billah',
+    category: 'Dhikr & Prayer',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 4205 · Sahih Muslim 2704',
+    narrator: 'Abu Musa al-Ash\'ari (may Allah be pleased with him)',
+    arabic: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+    transliteration: 'La hawla wa la quwwata illa billah',
+    translation: 'There is no power and no strength except through Allah.',
+    howToPractice:
+      'Repeat this treasure of Paradise whenever you feel tired, overwhelmed, or in need of Allah\'s help.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said to Abu Musa: Shall I not direct you to one of the treasures of Paradise? Say: La hawla wa la quwwata illa billah.',
+    targetCount: 10,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-never-criticize-food',
+    title: 'Never Criticizing Any Food',
+    category: 'Food & Drink',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 5409 · Sahih Muslim 2064',
+    narrator: 'Abu Hurayrah (may Allah be pleased with him)',
+    translation:
+      'Receiving every meal with gratitude — eating what appeals to you and quietly leaving what does not without fault-finding.',
+    howToPractice:
+      'At every meal today, refrain from complaining about taste, temperature, or preparation; eat gratefully or leave it politely.',
+    hadithExcerpt:
+      'Abu Hurayrah reported: The Messenger of Allah (peace be upon him) never found fault with any food. If he desired it, he ate it; and if he disliked it, he simply left it.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-eating-dates-odd',
+    title: 'Eating an Odd Number of Dates',
+    category: 'Food & Drink',
+    source: 'Sahih al-Bukhari',
+    reference: 'Sahih al-Bukhari 953 · Sahih al-Bukhari 5445',
+    narrator: 'Anas ibn Malik & Sa\'d ibn Abi Waqqas (may Allah be pleased with them)',
+    translation:
+      'Enjoying dates in odd numbers (such as three, five, or seven) with gratitude for Allah\'s provision.',
+    howToPractice:
+      'Keep dates in your kitchen and eat an odd number in the morning or when breaking a fast, remembering the Sunnah.',
+    hadithExcerpt:
+      'Anas reported that the Messenger of Allah (peace be upon him) would not go out on the morning of Eid al-Fitr until he had eaten some dates, and he would eat them in an odd number.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-honoring-barakah-food',
+    title: 'Finishing Your Plate & Not Wasting Barakah',
+    category: 'Food & Drink',
+    source: 'Sahih Muslim',
+    reference: 'Sahih Muslim 2033 · Sahih Muslim 2034',
+    narrator: 'Jabir & Anas ibn Malik (may Allah be pleased with them)',
+    translation:
+      'Taking only what you need and cleaning your fingers and plate so no blessing in the meal is wasted.',
+    howToPractice:
+      'Serve modest portions, finish every morsel on your plate, and clean your fingers afterward out of gratitude for the blessing in food.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) commanded wiping the dish and cleaning the fingers, saying: Indeed, you do not know in which portion of your food the blessing (barakah) lies.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-sharing-food',
+    title: 'Sharing a Meal Together for Blessing',
+    category: 'Food & Drink',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 5392 · Sahih Muslim 2059',
+    narrator: 'Abu Hurayrah (may Allah be pleased with him)',
+    translation:
+      'Inviting family, friends, or neighbors to share food rather than eating alone whenever possible.',
+    howToPractice:
+      'Share a meal, snack, or warm drink with someone around you today, knowing that Allah places barakah in shared food.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said: The food of two is enough for three, and the food of three is enough for four.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-cheerful-face',
+    title: 'Meeting Others with a Cheerful Face',
+    category: 'Character & Speech',
+    source: 'Sahih Muslim',
+    reference: 'Sahih Muslim 2626',
+    narrator: 'Abu Dharr (may Allah be pleased with him)',
+    translation:
+      'Greeting others with warmth, gentleness, and an open smile without belittling even the smallest good deed.',
+    howToPractice:
+      'Offer a genuine, warm smile when greeting family, coworkers, or strangers you pass today.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said: Do not look down upon any good deed, even meeting your brother with a cheerful face.',
+    targetCount: 3,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-restraining-anger',
+    title: 'Restraining Anger & Seeking Refuge in Allah',
+    category: 'Character & Speech',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 6114, 6116 · Sahih Muslim 2609',
+    narrator: 'Abu Hurayrah & Sulayman ibn Surad (may Allah be pleased with them)',
+    arabic: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
+    transliteration: "A'udhu billahi minash-shaytanir-rajim",
+    translation: 'I seek refuge in Allah from the accursed Shaytan.',
+    howToPractice:
+      'When irritation rises, pause immediately, say A\'udhu billahi minash-shaytanir-rajim, soften your voice, and choose patience.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said: The strong person is not the one who overcomes others by physical strength, but the one who controls himself at the time of anger.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-honoring-neighbor-guest',
+    title: 'Honoring Your Neighbor & Your Guest',
+    category: 'Character & Speech',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 6018 · Sahih Muslim 47',
+    narrator: 'Abu Hurayrah (may Allah be pleased with him)',
+    translation:
+      'Showing warmth, generosity, and care toward neighbors and guests as a living sign of faith.',
+    howToPractice:
+      'Check in on a neighbor, share a small dish or kind gesture, or welcome a guest with your best hospitality.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said: Whoever believes in Allah and the Last Day should honor his neighbor, and whoever believes in Allah and the Last Day should honor his guest.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-witr-before-sleep',
+    title: 'Praying Witr Before Going to Sleep',
+    category: 'Evening & Sleep',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 1178 · Sahih Muslim 721',
+    narrator: 'Abu Hurayrah (may Allah be pleased with him)',
+    translation:
+      'Sealing the night prayers with the odd-numbered Witr prayer before going to sleep.',
+    howToPractice:
+      'Pray at least one or three rak\'ahs of Witr after Isha and before sleeping so your night ends in quiet devotion.',
+    hadithExcerpt:
+      'Abu Hurayrah said: My beloved friend (peace be upon him) advised me to do three things that I will never leave until I die: fasting three days of every month, praying Duha, and sleeping only after praying Witr.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-last-two-baqarah',
+    title: 'Reciting the Last Two Verses of Surah al-Baqarah at Night',
+    category: 'Evening & Sleep',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 5009 · Sahih Muslim 807',
+    narrator: 'Abu Mas\'ud al-Ansari (may Allah be pleased with him)',
+    arabic:
+      'آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ',
+    transliteration:
+      'Amanar-Rasulu bima unzila ilayhi mir-Rabbihi wal-mu\'minun...',
+    translation:
+      'The Messenger has believed in what was revealed to him from his Lord, and so have the believers...',
+    howToPractice:
+      'Recite Surah al-Baqarah 2:285–286 calmly in the evening or before lying down to sleep.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said: Whoever recites the last two verses of Surah al-Baqarah at night, those two verses will suffice him.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
+  {
+    id: 'sunnah-wudu-before-sleep',
+    title: 'Performing Wudu Before Going to Sleep',
+    category: 'Evening & Sleep',
+    source: 'Bukhari & Muslim',
+    reference: 'Sahih al-Bukhari 247 · Sahih Muslim 2710',
+    narrator: 'Al-Bara\' ibn Azib (may Allah be pleased with him)',
+    arabic:
+      'اللَّهُمَّ أَسْلَمْتُ وَجْهِي إِلَيْكَ وَفَوَّضْتُ أَمْرِي إِلَيْكَ وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ',
+    transliteration:
+      "Allahumma aslamtu wajhi ilayk, wa fawwadtu amri ilayk, wa alja'tu zahri ilayk...",
+    translation:
+      'O Allah, I submit myself to You, entrust my affair to You, and rely upon You in hope and awe of You.',
+    howToPractice:
+      'Make fresh wudu as you would for prayer right before getting into bed, then lie on your right side and recite this supplication.',
+    hadithExcerpt:
+      'The Prophet (peace be upon him) said to al-Bara\' ibn Azib: When you go to your bed, perform ablution as you do for prayer, then lie down on your right side and recite the supplication of surrender to Allah.',
+    targetCount: 1,
+    todayCount: 0,
+    totalPractices: 0,
+  },
 ];

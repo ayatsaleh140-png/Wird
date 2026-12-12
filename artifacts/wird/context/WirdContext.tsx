@@ -138,9 +138,20 @@ export function WirdProvider({ children }: { children: React.ReactNode }) {
             const today = getTodayKey();
             const isNewDay =
               parsed.lastSavedDate && parsed.lastSavedDate !== today;
+            const existingIds = new Set(parsed.sunnahs.map((item) => item.id));
+            const newSeedItems: SunnahItem[] = INITIAL_SUNNAHS.filter(
+              (seed) => !existingIds.has(seed.id),
+            ).map((item) => ({
+              ...item,
+              stage: undefined,
+              todayCount: 0,
+              totalPractices: 0,
+            }));
+            const merged = [...parsed.sunnahs, ...newSeedItems];
+
             const normalized = isNewDay
-              ? parsed.sunnahs.map((item) => ({ ...item, todayCount: 0 }))
-              : parsed.sunnahs;
+              ? merged.map((item) => ({ ...item, todayCount: 0 }))
+              : merged;
 
             const baseHistory =
               parsed.dailyHistory && typeof parsed.dailyHistory === 'object'

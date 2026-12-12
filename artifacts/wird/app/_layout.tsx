@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LaunchSplash } from '@/components/LaunchSplash';
+import { SettingsProvider, useSettings } from '@/context/SettingsContext';
 import { WirdProvider } from '@/context/WirdContext';
 import {
   Inter_400Regular,
@@ -21,26 +22,38 @@ SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
-function RootLayoutNav() {
+function RootLayoutNav({ showSplash }: { showSplash: boolean }) {
+  const { themeMode } = useSettings();
   return (
-    <Stack screenOptions={{ headerBackTitle: 'Back' }}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="sunnah/[id]"
-        options={{
-          headerShown: true,
-          title: 'Sunnah',
-        }}
-      />
-      <Stack.Screen
-        name="add-sunnah"
-        options={{
-          presentation: 'modal',
-          headerShown: true,
-          title: 'Add Sunnah to Wird',
-        }}
-      />
-    </Stack>
+    <>
+      <StatusBar style={showSplash || themeMode === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerBackTitle: 'Back' }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="sunnah/[id]"
+          options={{
+            headerShown: true,
+            title: 'Sunnah',
+          }}
+        />
+        <Stack.Screen
+          name="add-sunnah"
+          options={{
+            presentation: 'modal',
+            headerShown: true,
+            title: 'Add Sunnah to Wird',
+          }}
+        />
+        <Stack.Screen
+          name="settings"
+          options={{
+            presentation: 'modal',
+            headerShown: true,
+            title: 'Settings',
+          }}
+        />
+      </Stack>
+    </>
   );
 }
 
@@ -65,17 +78,18 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <WirdProvider>
-            <GestureHandlerRootView style={{ flex: 1 }}>
-              <KeyboardProvider>
-                <StatusBar style={showSplash ? 'light' : 'dark'} />
-                <RootLayoutNav />
-                {showSplash ? (
-                  <LaunchSplash onFinish={() => setShowSplash(false)} />
-                ) : null}
-              </KeyboardProvider>
-            </GestureHandlerRootView>
-          </WirdProvider>
+          <SettingsProvider>
+            <WirdProvider>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <KeyboardProvider>
+                  <RootLayoutNav showSplash={showSplash} />
+                  {showSplash ? (
+                    <LaunchSplash onFinish={() => setShowSplash(false)} />
+                  ) : null}
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </WirdProvider>
+          </SettingsProvider>
         </QueryClientProvider>
       </ErrorBoundary>
     </SafeAreaProvider>

@@ -204,25 +204,47 @@ export default function DailyWirdHeroScreen() {
               </View>
             </View>
 
-            <Pressable
-              testID="add-sunnah-button"
-              accessibilityLabel="Add Sunnah"
-              onPress={() => router.push('/add-sunnah')}
-              style={({ pressed }) => [
-                styles.heroAddButton,
-                {
-                  backgroundColor: colors.primary,
-                  borderColor: colors.sage,
-                  opacity: pressed ? 0.85 : 1,
-                },
-              ]}
-            >
-              <Feather
-                name="plus"
-                size={19}
-                color={colors.forestForeground}
-              />
-            </Pressable>
+            <View style={styles.heroActions}>
+              <Pressable
+                testID="settings-button"
+                accessibilityLabel="Settings"
+                onPress={() => router.push('/settings')}
+                style={({ pressed }) => [
+                  styles.heroAddButton,
+                  {
+                    backgroundColor: colors.primary,
+                    borderColor: colors.sage,
+                    opacity: pressed ? 0.85 : 1,
+                  },
+                ]}
+              >
+                <Feather
+                  name="settings"
+                  size={18}
+                  color={colors.forestForeground}
+                />
+              </Pressable>
+
+              <Pressable
+                testID="add-sunnah-button"
+                accessibilityLabel="Add Sunnah"
+                onPress={() => router.push('/add-sunnah')}
+                style={({ pressed }) => [
+                  styles.heroAddButton,
+                  {
+                    backgroundColor: colors.primary,
+                    borderColor: colors.sage,
+                    opacity: pressed ? 0.85 : 1,
+                  },
+                ]}
+              >
+                <Feather
+                  name="plus"
+                  size={19}
+                  color={colors.forestForeground}
+                />
+              </Pressable>
+            </View>
           </View>
 
           {/* Full Surah Al-Imran 3:31 Arabic & English */}
@@ -625,6 +647,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  heroActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 6,
+  },
   heroAddButton: {
     width: 38,
     height: 38,
@@ -632,7 +660,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 6,
   },
   heroVerseBlock: {
     gap: 10,

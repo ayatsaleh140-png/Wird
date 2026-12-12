@@ -1,6 +1,7 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
+import { useThemeModeOptional } from '@/context/SettingsContext';
 import { Feather } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
@@ -41,6 +42,7 @@ function NativeTabLayout() {
 
 function ClassicTabLayout() {
   const colors = useColors();
+  const themeMode = useThemeModeOptional();
   const isIOS = Platform.OS === 'ios';
   const isWeb = Platform.OS === 'web';
 
@@ -66,7 +68,7 @@ function ClassicTabLayout() {
           isIOS ? (
             <BlurView
               intensity={90}
-              tint="light"
+              tint={themeMode === 'dark' ? 'dark' : 'light'}
               style={StyleSheet.absoluteFill}
             />
           ) : (
